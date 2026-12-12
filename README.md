@@ -20,6 +20,14 @@ This project uses airline performance data to:
 
 ---
 
+## ▶️ Run it
+
+1. `pip install -r requirements.txt` (or run the notebook in Google Colab, which already has most of these).
+2. The notebook `Fight Delay Prediction.ipynb` reads a file named `Airline_Delay_Cause.csv` from `/content/drive/MyDrive/` (a Google Drive path used in Colab). That CSV is **not stored in this repository**: put your copy of it somewhere you can reach and change the path in the two `read_csv` calls near the top of the notebook.
+3. Run all cells. The slide deck with the findings is in `report deck.pdf`.
+
+---
+
 ## 🛠 Methodology
 
 ### 🔹 Data Loading & Preprocessing
