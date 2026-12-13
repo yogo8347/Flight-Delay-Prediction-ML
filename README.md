@@ -74,6 +74,8 @@ This project uses airline performance data to:
 ## 📊 Results
 - **Best Classifier**: Gradient Boosting → Accurately predicts whether a flight will be delayed.  
 - **Best Regressor**: XGBoost → Estimates average delay duration within ~3 minutes error.  
+  - *Caveat:* the regression features include the same row's per-cause delayed-flight counts (`carrier_ct`, `weather_ct`, `nas_ct`, `security_ct`, `late_aircraft_ct`). Those counts are recorded for the same airport, carrier and month as the target `arr_delay / arr_flights`, so they are outcomes, not advance information. The ~3 minute error therefore describes how well the delay total can be explained from its own cause breakdown, not how well delays can be forecast ahead of time. The classifier does not use these columns.
 - **SHAP** confirms operational inefficiencies (late aircraft & carrier) dominate delays.  
+  - Note: for the regression model this is partly by construction, because the late-aircraft and carrier counts are themselves components of the delay being predicted (see the caveat above).  
 
 ---
