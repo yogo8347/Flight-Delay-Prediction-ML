@@ -79,3 +79,7 @@ This project uses airline performance data to:
   - Note: for the regression model this is partly by construction, because the late-aircraft and carrier counts are themselves components of the delay being predicted (see the caveat above).  
 
 ---
+
+## License
+
+Released under the [MIT License](LICENSE).
