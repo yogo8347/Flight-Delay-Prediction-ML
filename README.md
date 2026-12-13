@@ -53,13 +53,13 @@ This project uses airline performance data to:
 - One-hot encoded categorical variables (airport, carrier).  
 
 ### 🔹 Class Balancing
-- Target (`is_delayed`) was **imbalanced** (19% delayed flights).  
-- Applied **SMOTE** to balance training data.  
+- Target (`is_delayed` = more than 10% of a row's arriving flights were 15+ minutes late) was **imbalanced**: about **76.5% of rows are delayed** and only about 23.5% are not delayed (training set: 109,330 delayed vs 33,667 not, before resampling).  
+- Applied **SMOTE** to the training split only (after the train/test split), raising the minority (not-delayed) class to 75% of the majority; the test set was left untouched.  
 
 ### 🔹 Model Training
 **Classification Models**  
 - Logistic Regression, Decision Tree, KNN, Random Forest, Gradient Boosting, XGBoost, LightGBM.  
-- Best: **Gradient Boosting (F1 = 0.88, ROC-AUC = 0.80)**.  
+- Best: **Gradient Boosting, XGBoost and LightGBM are effectively tied** (F1 = 0.88 for the delayed class, accuracy 0.80, ROC-AUC 0.800 / 0.799 / 0.806). Gradient Boosting is the one reported as the best classifier; LightGBM has the highest ROC-AUC by 0.006. The F1 refers to the majority (delayed) class; for the not-delayed class, the same models reach precision about 0.63 but recall only about 0.36 (F1 about 0.46), so on-time rows are often missed.  
 
 **Regression Models**  
 - Linear Regression, Decision Tree, KNN, Random Forest, Gradient Boosting, XGBoost, LightGBM.  
