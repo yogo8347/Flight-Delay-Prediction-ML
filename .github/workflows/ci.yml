@@ -1,0 +1,32 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements-serving.txt -r requirements-dev.txt
+      - run: python -m pyflakes flight_delay tests
+      - run: pytest tests -q
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t flight-delay .
+      - name: Train a demo model on synthetic data inside the container, serve it, and query it
+        run: |
+          mkdir model && chmod 777 model
+          docker run --rm -v "$PWD/model:/app/model" flight-delay python -m flight_delay.train --synthetic --out /app/model > /dev/null
+          docker run -d --name svc -p 8000:8000 -v "$PWD/model:/app/model" flight-delay
+          for i in $(seq 1 30); do curl -fs localhost:8000/health && break; sleep 2; done
+          curl -fs localhost:8000/health | grep -q '"status":"ok"'
+          curl -fs -X POST localhost:8000/predict -H 'content-type: application/json' -d '{"carrier":"C1","airport":"A03","month":7,"arr_flights":500,"lag_rate":0.3,"lag_delay":12}' | tee /dev/stderr | grep -q probability_delayed_month
+          curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8000/predict -H 'content-type: application/json' -d '{"carrier":"C1","airport":"A03","month":13,"arr_flights":500}' | grep -q 422
