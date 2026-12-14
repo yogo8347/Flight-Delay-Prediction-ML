@@ -80,6 +80,29 @@ This project uses airline performance data to:
 
 ---
 
+## Serving the model (production-ready package)
+
+The notebook explores the data. The `flight_delay/` package is a leak-free, time-validated, tested version that predicts, before a month
+starts, the chance that a carrier-airport pair has a delayed month and its typical delay minutes (it does not predict a single flight).
+
+```bash
+pip install -r requirements-serving.txt
+python -m flight_delay.train --data Airline_Delay_Cause.csv --out model    # honest hold-out metrics are printed and saved
+uvicorn flight_delay.api:app --port 8000                                   # /health /model /options /predict /predict/batch
+```
+
+Results on **future** months (train up to Feb 2022, test Mar 2022 to Dec 2023), versus the notebook's numbers:
+
+| | Notebook (random split) | This package (time split, no leakage) |
+|---|---|---|
+| Classifier ROC-AUC | 0.80 | 0.812 (baselines: 0.675 pair history, 0.733 last month) |
+| Regressor MAE (min/flight) | 3.10 | 6.49 (mean baseline 7.76, last-month baseline 8.11) |
+| Regressor R-squared | 0.36 | 0.01 |
+
+The classifier holds up on future data. The regressor's headline numbers in the notebook came largely from same-month leakage
+(this resolves issue #5); honestly it only gives a rough typical-delay estimate. See [MODEL_CARD.md](MODEL_CARD.md) for limits,
+including probability drift on the newest months. Docker instructions are in the `Dockerfile`; tests and a container smoke test run in CI.
+
 ## License
 
 Released under the [MIT License](LICENSE).
